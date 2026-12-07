@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mein Geld | عقلك المالي الشخصي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+                    borderRadius: {
+                        '3xl': '1.75rem',
+                        '4xl': '2.25rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(180deg, #f0f4f8 0%, #f8fafc 100%);
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+        .soft-card {
+            background: #ffffff;
+            border-radius: 28px;
+            border: 1px solid rgba(226, 232, 240, 0.85);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.05);
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.25);
+        }
+        .ring-progress {
+            transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .privacy-blur {
+            filter: blur(6px);
+            user-select: none;
+        }
+
+        @media print {
+            body { background: #ffffff !important; padding: 0 !important; }
+            header, #bottomWalletsDock, #fabAddBtn, .no-print { display: none !important; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            #view-report { display: block !important; }
+            .soft-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 16px !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-36">
+
+    <!-- الشريط العلوي المرن -->
+    <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/70 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- الشعار الدائري -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-sky-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
+                    <span class="font-black text-base tracking-tight">MG</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-black text-slate-900 tracking-tight">Mein Geld</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">EGP</span>
+                    </div>
+                    <select id="cycleSelector" onchange="switchCycle(this.value)" class="text-[11px] font-bold text-slate-500 bg-transparent focus:outline-none cursor-pointer">
+                        <option value="2026-11-25_2026-12-24">دورة 25 نوفمبر – 24 ديسمبر 2026</option>
+                        <option value="2026-12-25_2027-01-24">دورة 25 ديسمبر – 24 يناير 2027</option>
+                        <option value="2027-01-25_2027-02-24">دورة 25 يناير – 24 فبراير 2027</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- أزرار مساعدة دائرية -->
+            <div class="flex items-center gap-2">
+                <button onclick="openWifeSyncModal()" class="px-3.5 py-2 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i data-lucide="message-circle-plus" class="w-4 h-4 text-teal-600"></i>
+                    <span class="hidden sm:inline">استيراد تقرير الزوجة</span>
+                    <span class="sm:hidden">الزوجة</span>
+                </button>
+                <button onclick="togglePrivacyMode()" title="إخفاء/إظهار الأرقام" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openSettingsModal()" title="السجل والنسخ الاحتياطي" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 تبويبات فقط بتصميم كبسولي دائري (Pills) -->
+        <nav class="max-w-5xl mx-auto px-4 pb-3 pt-1 flex items-center justify-between sm:justify-start gap-2 overflow-x-auto">
+            <button id="tab-dashboard" onclick="switchTab('dashboard')" class="nav-pill nav-pill-active whitespace-nowrap px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+                <span>الرئيسية</span>
+            </button>
+            <button id="tab-budget" onclick="switchTab('budget')" class="nav-pill whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 flex items-center gap-1.5 transition">
+                <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                <span>الميزانية والمصاريف</span>
+            </button>
+            <button id="tab-debts" onclick="switchTab('debts')" class="nav-pill whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 flex items-center gap-1.5 transition">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>الديون والبطاقات</span>
+            </button>
+            <button id="tab-report" onclick="switchTab('report')" class="nav-pill whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 flex items-center gap-1.5 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>التقرير الشهري</span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-4 pt-5 flex-1">
+
+        <!-- ========================================================= -->
+        <!-- 1. الرئيسية (DASHBOARD - دوائر وانحناءات مريحة للعين) -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="space-y-6">
+
+            <!-- بطاقة الترحيب السريع واستيراد تقرير الزوجة -->
+            <div class="soft-card p-5 bg-gradient-to-l from-slate-900 via-slate-800 to-teal-950 text-white flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/10 text-emerald-300 inline-block mb-1.5">دورة الميزانية: يوم 25 إلى يوم 24</span>
+                    <h2 class="text-lg sm:text-xl font-black">أهلاً يا عمرو — موقفك المالي في لمحة</h2>
+                    <p id="dashStatusMessage" class="text-xs text-slate-300 mt-1">كل حساباتك، ميزانية البيت، وتقرير زوجتك في مكان واحد بسيط.</p>
+                </div>
+                <button onclick="openWifeSyncModal()" class="px-5 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition transform active:scale-95">
+                    <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                    <span>إضافة تقرير الزوجة الآن</span>
+                </button>
+            </div>
+
+            <!-- 4 مؤشرات دائرية (Circular Gauges) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- دائرة 1: ميزانية البيت 7,400 -->
+                <div onclick="switchTab('budget')" class="soft-card p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer hover:border-emerald-300 transition">
+                    <div class="relative w-24 h-24 mb-3 flex items-center justify-center">
+                        <svg class="w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#e2e8f0" stroke-width="10" fill="none" />
+                            <circle id="ringHomeBudget" cx="50" cy="50" r="40" stroke="#10b981" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="ring-progress" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="ringHomePct" class="text-base font-black text-slate-900">0%</span>
+                            <span class="text-[9px] font-bold text-slate-400">مستهلك</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xs font-extrabold text-slate-800">ميزانية البيت</h3>
+                    <p id="ringHomeSub" class="text-[11px] font-bold text-emerald-600 mt-0.5 sensitive-val">متبقي 7,400 ج.م</p>
+                </div>
+
+                <!-- دائرة 2: المصروفات الأخرى 2,250 -->
+                <div onclick="switchTab('budget')" class="soft-card p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer hover:border-sky-300 transition">
+                    <div class="relative w-24 h-24 mb-3 flex items-center justify-center">
+                        <svg class="w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#e2e8f0" stroke-width="10" fill="none" />
+                            <circle id="ringOtherBudget" cx="50" cy="50" r="40" stroke="#0ea5e9" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="ring-progress" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="ringOtherPct" class="text-base font-black text-slate-900">0%</span>
+                            <span class="text-[9px] font-bold text-slate-400">مستهلك</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xs font-extrabold text-slate-800">مصروفات أخرى</h3>
+                    <p id="ringOtherSub" class="text-[11px] font-bold text-sky-600 mt-0.5 sensitive-val">متبقي 2,250 ج.م</p>
+                </div>
+
+                <!-- دائرة 3: صندوق الاحتياطي 2,000 -->
+                <div onclick="openQuickModal('reserve')" class="soft-card p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer hover:border-amber-300 transition">
+                    <div class="relative w-24 h-24 mb-3 flex items-center justify-center">
+                        <svg class="w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#fef3c7" stroke-width="10" fill="none" />
+                            <circle id="ringReserve" cx="50" cy="50" r="40" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="ring-progress" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="ringReservePct" class="text-base font-black text-slate-900">0%</span>
+                            <span class="text-[9px] font-bold text-slate-400">الهدف 2K</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xs font-extrabold text-slate-800">الاحتياطي النقدي</h3>
+                    <p id="ringReserveSub" class="text-[11px] font-bold text-amber-600 mt-0.5 sensitive-val">0 / 2,000 ج.م</p>
+                </div>
+
+                <!-- دائرة 4: التقدم في سداد الديون -->
+                <div onclick="switchTab('debts')" class="soft-card p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer hover:border-indigo-300 transition">
+                    <div class="relative w-24 h-24 mb-3 flex items-center justify-center">
+                        <svg class="w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#e0e7ff" stroke-width="10" fill="none" />
+                            <circle id="ringDebt" cx="50" cy="50" r="40" stroke="#6366f1" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="ring-progress" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="ringDebtPct" class="text-base font-black text-slate-900">0%</span>
+                            <span class="text-[9px] font-bold text-slate-400">مُسدد</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xs font-extrabold text-slate-800">سداد الديون</h3>
+                    <p id="ringDebtSub" class="text-[11px] font-bold text-indigo-600 mt-0.5 sensitive-val">متبقي 59,200 ج.م</p>
+                </div>
+            </div>
+
+            <!-- 4 بطاقات ملخص سريعة -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="soft-card p-4">
+                    <span class="text-[11px] font-bold text-slate-400 block">السيولة المتاحة للإنفاق</span>
+                    <div id="pillSpendableCash" class="text-xl font-black text-emerald-600 mt-1 sensitive-val">0.00 ج.م</div>
+                    <span class="text-[10px] text-slate-400 mt-1 block">الكاش + المرتب + المحافظ - الاحتياطي</span>
+                </div>
+                <div class="soft-card p-4">
+                    <span class="text-[11px] font-bold text-slate-400 block">الدخل (مستلم / متوقع)</span>
+                    <div class="text-base sm:text-lg font-black text-slate-900 mt-1 sensitive-val">
+                        <span id="pillReceivedInc" class="text-emerald-600">0</span>
+                        <span class="text-slate-300 mx-1">/</span>
+                        <span id="pillTotalInc" class="text-sky-600">17,800</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 mt-1 block">المتوقع لا يُحسب سيولة قبل الاستلام</span>
+                </div>
+                <div class="soft-card p-4">
+                    <span class="text-[11px] font-bold text-slate-400 block">مصروفات الدورة الحالية</span>
+                    <div id="pillCycleSpent" class="text-xl font-black text-rose-600 mt-1 sensitive-val">0.00 ج.م</div>
+                    <span id="pillDailyRate" class="text-[10px] text-slate-400 mt-1 block">من إجمالي 9,650 ج.م ميزانية</span>
+                </div>
+                <div class="soft-card p-4">
+                    <span class="text-[11px] font-bold text-slate-400 block">التزامات الجمعيات الشهرية</span>
+                    <div id="pillGamayatMonthly" class="text-xl font-black text-purple-700 mt-1 sensitive-val">3,000.00 ج.م</div>
+                    <span class="text-[10px] text-purple-500 mt-1 block">الوالدة 2,000 + الخالة 1,000</span>
+                </div>
+            </div>
+
+            <!-- الحسابات النقدية + مصادر الدخل -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- الكاش وبطاقة المرتب -->
+                <div class="soft-card p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-slate-900">💵 الكاش وبطاقة المرتب</h3>
+                        <span class="text-[11px] font-bold text-slate-400">اضغط للتحديث</span>
+                    </div>
+                    <div id="cashAccountsContainer" class="space-y-2.5"></div>
+                </div>
+
+                <!-- دخل الأسرة (17,800 ج.م) -->
+                <div class="soft-card p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-slate-900">💰 دخل الأسرة (17,800 ج.م)</h3>
+                        <button onclick="openQuickModal('income')" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">+ دخل إضافي</button>
+                    </div>
+                    <div id="incomeListContainer" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. الميزانية والمصاريف (BUDGET & EXPENSES) -->
+        <!-- ========================================================= -->
+        <section id="view-budget" class="hidden space-y-6">
+
+            <!-- شريط ملخص ميزانية البيت 7,400 -->
+            <div class="soft-card p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base font-black text-slate-900">ميزانية البيت الشهرية (7,400 ج.م)</h2>
+                        <p id="homeBudgetBannerText" class="text-xs font-bold text-slate-600 mt-0.5">مصروفات البيت وصلت إلى 0 من أصل 7,400 جنيه. المتبقي 7,400 جنيه.</p>
+                    </div>
+                    <span id="homeBudgetAlertPill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">آمن (0%)</span>
+                </div>
+                <div id="homeBurnWarning" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-900"></div>
+
+                <!-- بطاقات الفئات الفرعية الثمانية -->
+                <div id="homeSubCategoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- المصروفات الأخرى (2,250 ج.م) -->
+            <div class="soft-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-black text-slate-900">المصروفات الأخرى الثابتة (2,250 ج.م)</h2>
+                    <span id="otherBudgetPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">0 / 2,250 ج.م</span>
+                </div>
+                <div id="otherCategoriesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+            </div>
+
+            <!-- سجل المصروفات والحركات -->
+            <div class="soft-card p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-black text-slate-900">سجل مصروفات الدورة</h3>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="searchTxInput" oninput="renderBudgetTab()" placeholder="بحث..." class="px-3.5 py-1.5 rounded-full border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:bg-white w-36 sm:w-48">
+                        <select id="filterSourceSelect" onchange="renderBudgetTab()" class="px-3 py-1.5 rounded-full border border-slate-200 text-xs font-bold bg-slate-50">
+                            <option value="ALL">الكل (عمرو + الزوجة)</option>
+                            <option value="WIFE_SYNC">مصاريف الزوجة فقط</option>
+                            <option value="AMR">مصاريف عمرو فقط</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="cycleTransactionsList" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. الديون والبطاقات والجمعيات (DEBTS, CARDS & GAMAYAT) -->
+        <!-- ========================================================= -->
+        <section id="view-debts" class="hidden space-y-6">
+
+            <!-- السلفة الجديدة (20,000 ج.م) -->
+            <div class="soft-card p-5 bg-slate-900 text-white">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950">التزام مالي (ليست دخلاً)</span>
+                        <h2 class="text-base font-black mt-1">السلفة الجديدة (20,000 ج.م) — نهاية ديسمبر 2026</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">بدون فوائد • قسط 2,000 ج.م × 10 شهور (من نهاية يناير 2027)</p>
+                    </div>
+                    <div id="loanStatusButtonBox"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="p-3 rounded-2xl bg-white/10">18,000 ج.م لإغلاق <strong>دين الموبايل</strong></div>
+                    <div class="p-3 rounded-2xl bg-white/10">2,000 ج.م لسداد نصف <strong>E-Bank</strong></div>
+                    <div class="p-3 rounded-2xl bg-white/10">+ 2,000 ج.م سيولة لإغلاق <strong>E-Bank</strong></div>
+                </div>
+            </div>
+
+            <!-- الجمعيات الشهرية (3,000 ج.م) -->
+            <div class="soft-card p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base font-black text-slate-900">الجمعيات الشهرية</h2>
+                    <span id="gamayatTotalBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-800">3,000 ج.م / شهرياً</span>
+                </div>
+                <div id="gamayatListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </div>
+
+            <!-- بطاقات الائتمان (بنك مصر + E-Bank) -->
+            <div class="soft-card p-5">
+                <h2 class="text-base font-black text-slate-900 mb-3">بطاقات الائتمان (حقول مفصولة بدقة)</h2>
+                <div id="creditCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- الديون الشخصية ودين الموبايل -->
+            <div class="soft-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-black text-slate-900">الديون الشخصية ودين الموبايل</h2>
+                    <span id="totalPersonalDebtsBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">0 ج.م</span>
+                </div>
+                <div id="personalDebtsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. التقرير الشهري الملخص والطباعة (MONTHLY PRINTABLE REPORT) -->
+        <!-- ========================================================= -->
+        <section id="view-report" class="hidden space-y-5">
+            <!-- شريط التحكم والطباعة -->
+            <div class="soft-card p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-700">اختر الشهر / الدورة:</span>
+                    <select id="reportCycleSelect" onchange="renderMonthlyReport()" class="px-3.5 py-2 rounded-full border border-slate-200 text-xs font-extrabold bg-slate-50">
+                        <option value="2026-11-25_2026-12-24">دورة ديسمبر (25 نوفمبر – 24 ديسمبر 2026)</option>
+                        <option value="2026-12-25_2027-01-24">دورة يناير (25 ديسمبر – 24 يناير 2027)</option>
+                        <option value="2027-01-25_2027-02-24">دورة فبراير (25 يناير – 24 فبراير 2027)</option>
+                    </select>
+                </div>
+                <button onclick="window.print()" class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-2 shadow-md transition">
+                    <i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i>
+                    <span>طباعة التقرير الشهري / حفظ PDF</span>
+                </button>
+            </div>
+
+            <!-- ورقة التقرير التنفيذي القابلة للطباعة -->
+            <div id="printableReportSheet" class="soft-card p-6 sm:p-8 space-y-6 bg-white">
+                <!-- ترويسة التقرير -->
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-slate-900 text-emerald-400 flex items-center justify-center font-black text-lg">MG</div>
+                        <div>
+                            <h2 class="text-xl font-black text-slate-900">التقرير المالي الشهري — Mein Geld</h2>
+                            <p id="repSubtitle" class="text-xs font-bold text-slate-500 mt-0.5">الأسرة: Amr Shams • الدورة: 25 نوفمبر – 24 ديسمبر 2026</p>
+                        </div>
+                    </div>
+                    <div class="text-left text-xs text-slate-500">
+                        <span class="block font-bold">تاريخ استخراج التقرير:</span>
+                        <span id="repPrintDate" class="font-black text-slate-800"></span>
+                    </div>
+                </div>
+
+                <!-- 1. ملخص الدخل والسيولة -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span class="text-[11px] font-bold text-slate-500 block">إجمالي الدخل المخطط</span>
+                        <strong id="repPlannedIncome" class="text-base font-black text-slate-900 mt-1 block">17,800.00 ج.م</strong>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                        <span class="text-[11px] font-bold text-emerald-800 block">الدخل المستلم فعلياً</span>
+                        <strong id="repActualIncome" class="text-base font-black text-emerald-700 mt-1 block">0.00 ج.م</strong>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="text-[11px] font-bold text-rose-800 block">إجمالي مصروفات الدورة</span>
+                        <strong id="repTotalSpent" class="text-base font-black text-rose-700 mt-1 block">0.00 ج.م</strong>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                        <span class="text-[11px] font-bold text-indigo-800 block">السيولة والاحتياطي الحالي</span>
+                        <strong id="repCurrentLiquidity" class="text-base font-black text-indigo-800 mt-1 block">0.00 ج.م</strong>
+                    </div>
+                </div>
+
+                <!-- 2. جدول أداء ميزانية البيت والمصروفات الأخرى (شامل مصاريف الزوجة) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-sm font-black text-slate-900">أولاً: ملخص الميزانية والمصروفات (شامل تقرير الزوجة)</h3>
+                        <span id="repWifeContribution" class="text-xs font-extrabold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">مصاريف الزوجة المستوردة: 0.00 ج.م</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-right text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
+                                    <th class="py-2.5 px-3">البند</th>
+                                    <th class="py-2.5 px-3">المجموعة</th>
+                                    <th class="py-2.5 px-3">الميزانية</th>
+                                    <th class="py-2.5 px-3">المصروف الفعلي</th>
+                                    <th class="py-2.5 px-3">المتبقي / الفرق</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repBudgetTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. ملخص الديون والجمعيات والبطاقات -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl border border-slate-200">
+                        <h4 class="text-xs font-black text-slate-900 mb-2">ثانياً: موقف الديون الشخصية والالتزامات</h4>
+                        <div id="repDebtsSummaryList" class="space-y-1.5 text-xs"></div>
+                    </div>
+                    <div class="p-4 rounded-2xl border border-slate-200">
+                        <h4 class="text-xs font-black text-slate-900 mb-2">ثالثاً: الجمعيات وبطاقات الائتمان</h4>
+                        <div id="repCardsGamayatSummaryList" class="space-y-1.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- شريط المحافظ الإلكترونية السفلي (فوري، فودافون كاش، إنستا باي) -->
+    <!-- ========================================================= -->
+    <div id="bottomWalletsDock" class="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-8px_25px_rgba(15,23,42,0.06)] z-30">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5">
+            <div class="flex items-center justify-between mb-1.5 px-1">
+                <span class="text-[10px] font-extrabold text-slate-400">المحافظ الإلكترونية (اضغط لتعديل الرصيد)</span>
+                <span id="dockWalletsSum" class="text-[11px] font-black text-slate-800 sensitive-val">إجمالي المحافظ: 0.00 ج.م</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <!-- فوري -->
+                <button onclick="openEditBalanceModal('wallet_fawry')" class="flex items-center justify-between p-2 sm:px-3.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300/80 transition text-right">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-[#FFD200] flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg viewBox="0 0 36 36" class="w-5 h-5"><path d="M10 12h16l-2 4H14l-1 3h9l-1.5 4H12l-2 5H6l4-16z" fill="#004B87"/></svg>
+                        </div>
+                        <span class="text-xs font-black text-slate-900 truncate">فوري</span>
+                    </div>
+                    <span id="dock_wallet_fawry" class="text-xs sm:text-sm font-black text-slate-900 shrink-0 pl-1 sensitive-val">0</span>
+                </button>
+
+                <!-- فودافون كاش -->
+                <button onclick="openEditBalanceModal('wallet_vodafone')" class="flex items-center justify-between p-2 sm:px-3.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-300/80 transition text-right">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-[#E60000] flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg viewBox="0 0 36 36" class="w-5 h-5"><path d="M18.5 8.5c-4.8 0-8.5 3.8-8.5 8.6 0 4.5 3.5 8.1 8 8.1 4.1 0 7.2-2.9 7.2-6.8 0-3.4-2.5-5.8-5.7-5.8-1.2 0-2.3.3-3.1.9.4-2.6 2.3-4.3 4.8-4.6-.8-.3-1.7-.4-2.7-.4z" fill="#FFFFFF"/></svg>
+                        </div>
+                        <span class="text-xs font-black text-slate-900 truncate">فودافون كاش</span>
+                    </div>
+                    <span id="dock_wallet_vodafone" class="text-xs sm:text-sm font-black text-slate-900 shrink-0 pl-1 sensitive-val">0</span>
+                </button>
+
+                <!-- إنستا باي -->
+                <button onclick="openEditBalanceModal('wallet_instapay')" class="flex items-center justify-between p-2 sm:px-3.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-300/80 transition text-right">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#5B2C83] to-[#F37021] flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg viewBox="0 0 36 36" class="w-5 h-5"><path d="M20 6L10 20h7l-1 10 10-14h-7l1-10z" fill="#FFFFFF"/></svg>
+                        </div>
+                        <span class="text-xs font-black text-slate-900 truncate">إنستا باي</span>
+                    </div>
+                    <span id="dock_wallet_instapay" class="text-xs sm:text-sm font-black text-slate-900 shrink-0 pl-1 sensitive-val">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- زر الإضافة السريعة العائم -->
+    <button id="fabAddBtn" onclick="openQuickModal('expense')" class="fixed bottom-24 left-4 z-40 px-4 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-xl shadow-slate-900/30 flex items-center gap-2 font-black text-xs transition transform active:scale-95">
+        <i data-lucide="plus" class="w-5 h-5 text-emerald-400"></i>
+        <span>إضافة حركة</span>
+    </button>
+
+    <!-- ========================================================= -->
+    <!-- النوافذ المنبثقة (Modals) -->
+    <!-- ========================================================= -->
+
+    <!-- 1. نافذة الإضافة السريعة -->
+    <div id="quickModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-black text-slate-900">تسجيل حركة جديدة</h3>
+                <button onclick="closeQuickModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-4 text-[11px]">
+                <button type="button" id="qm-btn-expense" onclick="setQuickMode('expense')" class="py-2 rounded-xl font-extrabold bg-white text-slate-900 shadow-2xs">مصروف</button>
+                <button type="button" id="qm-btn-income" onclick="setQuickMode('income')" class="py-2 rounded-xl font-bold text-slate-600">دخل</button>
+                <button type="button" id="qm-btn-debt" onclick="setQuickMode('debt')" class="py-2 rounded-xl font-bold text-slate-600">سداد دين</button>
+                <button type="button" id="qm-btn-gamaya" onclick="setQuickMode('gamaya')" class="py-2 rounded-xl font-bold text-slate-600">جمعية</button>
+                <button type="button" id="qm-btn-transfer" onclick="setQuickMode('transfer')" class="py-2 rounded-xl font-bold text-slate-600">تحويل</button>
+                <button type="button" id="qm-btn-reserve" onclick="setQuickMode('reserve')" class="py-2 rounded-xl font-bold text-slate-600">احتياطي</button>
+            </div>
+
+            <form onsubmit="handleQuickSubmit(event)" class="space-y-3.5 text-xs">
+                <input type="hidden" id="qmMode" value="expense">
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">المبلغ (ج.م) *</label>
+                    <input type="number" id="qmAmount" required min="0.5" step="any" placeholder="0" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-xl font-black text-center">
+                </div>
+
+                <div id="qmFieldExpense" class="space-y-3">
+                    <div><label class="block font-bold mb-1">البند / الفئة</label><select id="qmCategory" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select></div>
+                    <div><label class="block font-bold mb-1">الوصف</label><input type="text" id="qmDesc" placeholder="ماذا اشتريت؟" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300"></div>
+                </div>
+
+                <div id="qmFieldIncome" class="hidden">
+                    <label class="block font-bold mb-1">مصدر الدخل</label>
+                    <select id="qmIncomeId" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select>
+                </div>
+
+                <div id="qmFieldDebt" class="hidden">
+                    <label class="block font-bold mb-1">الدائن</label>
+                    <select id="qmDebtId" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select>
+                </div>
+
+                <div id="qmFieldGamaya" class="hidden">
+                    <label class="block font-bold mb-1">الجمعية</label>
+                    <select id="qmGamayaId" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select>
+                </div>
+
+                <div id="qmFieldTransfer" class="hidden">
+                    <label class="block font-bold mb-1">إلى حساب / محفظة</label>
+                    <select id="qmToAcc" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select>
+                </div>
+
+                <div>
+                    <label id="qmAccLabel" class="block font-bold mb-1">من حساب / محفظة</label>
+                    <select id="qmFromAcc" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md">حفظ وتنفيذ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. نافذة استيراد تقرير الزوجة واحتسابه في السيستم فوراً -->
+    <div id="wifeSyncModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+                    <h3 class="text-base font-black text-slate-900">استيراد تقرير مصاريف الزوجة</h3>
+                </div>
+                <button onclick="closeWifeSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3 leading-relaxed">الصق رسالة الواتساب اللي بعتتها زوجتك هنا، وهيتم توزيع كل بند تلقائياً على ميزانية البيت (7,400 ج.م) وخصمه من الحساب المحدد واحتسابه في التقرير الشهري.</p>
+            <form onsubmit="handleWifeSyncSubmit(event)" class="space-y-3 text-xs">
+                <textarea id="wsTextInput" rows="4" required placeholder="الصق الرسالة هنا (المحتوية على #MEINGELD_SYNC)..." class="w-full p-3.5 rounded-2xl border border-slate-300 focus:outline-none focus:border-teal-600"></textarea>
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">الحساب اللي اتدفع منه (يُخصم من السيولة):</label>
+                    <select id="wsPayAccount" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-bold bg-white"></select>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-black text-sm shadow-md">استيراد واحتساب في السيستم</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. نافذة تعديل رصيد حساب أو محفظة -->
+    <div id="editBalanceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <h3 id="ebTitle" class="text-base font-black text-slate-900 mb-1">تحديث الرصيد</h3>
+            <p id="ebOldText" class="text-xs text-slate-500 mb-4"></p>
+            <form onsubmit="handleEditBalanceSubmit(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="ebAccId">
+                <input type="number" id="ebNewVal" required min="0" step="any" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-xl font-black text-center">
+                <input type="text" id="ebNote" placeholder="ملاحظة (اختياري)" class="w-full px-3.5 py-2 rounded-2xl border border-slate-300">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeEditBalanceModal()" class="flex-1 py-2.5 rounded-full bg-slate-100 font-bold">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-full bg-slate-900 text-white font-black">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. نافذة تحديث بطاقة ائتمان -->
+    <div id="editCardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 id="ecTitle" class="text-base font-black text-slate-900 mb-3">تحديث بيانات البطاقة</h3>
+            <form onsubmit="handleSaveCardSubmit(event)" class="space-y-2.5 text-xs">
+                <input type="hidden" id="ecId">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block font-bold mb-1">الرصيد الظاهر</label><input type="number" id="ecDisp" step="any" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
+                    <div><label class="block font-bold mb-1">إجمالي المديونية</label><input type="number" id="ecDebt" step="any" placeholder="غير مؤكد" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
+                    <div><label class="block font-bold mb-1">المستحق بالكشف</label><input type="number" id="ecStmt" step="any" placeholder="غير مؤكد" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
+                    <div><label class="block font-bold mb-1">الحد الأدنى</label><input type="number" id="ecMin" step="any" placeholder="غير مؤكد" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
+                    <div><label class="block font-bold mb-1">تاريخ الاستحقاق</label><input type="text" id="ecDue" class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+                    <div><label class="block font-bold mb-1">الفائدة</label><input type="number" id="ecInt" step="any" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
+                </div>
+                <div><label class="block font-bold mb-1">الأقساط المستقبلية</label><input type="text" id="ecInst" class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditCardModal()" class="flex-1 py-2.5 rounded-full bg-slate-100 font-bold">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-full bg-slate-900 text-white font-black">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. نافذة السجل التاريخي والنسخ الاحتياطي -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-black text-slate-900">السجل التاريخي والنسخ الاحتياطي</h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex gap-2 mb-4">
+                <button onclick="exportBackup()" class="flex-1 py-2.5 rounded-full bg-slate-900 text-white text-xs font-extrabold">تحميل نسخة احتياطية</button>
+                <label class="flex-1 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center cursor-pointer">
+                    استعادة نسخة
+                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                </label>
+            </div>
+            <div id="auditListBox" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast دائري -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 transform -translate-y-12 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl text-xs font-extrabold whitespace-nowrap">
+            <span id="toastText">تم الحفظ</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. قاعدة البيانات والترحيل الآمن
+        // =========================================================================
+        const STORAGE_KEY = 'mein_geld_sleek_v1';
+        const LEGACY_KEYS = ['mein_geld_family_os_final_v1', 'mein_geld_family_os_phase3_v1'];
+
+        function getInitialData() {
+            return {
+                privacyMode: false,
+                currentCycleId: '2026-11-25_2026-12-24',
+                accounts: [
+                    { id: 'acc_cash', name: 'نقداً (كاش)', type: 'CASH', balance: 0, status: 'NEEDS_COUNT' },
+                    { id: 'acc_bm_salary', name: 'بطاقة مرتب بنك مصر', type: 'BANK_PREPAID', balance: 0, status: 'NEEDS_COUNT' },
+                    { id: 'wallet_fawry', name: 'فوري (Fawry)', type: 'E_WALLET', balance: 0, status: 'NEEDS_COUNT' },
+                    { id: 'wallet_vodafone', name: 'فودافون كاش', type: 'E_WALLET', balance: 0, status: 'NEEDS_COUNT' },
+                    { id: 'wallet_instapay', name: 'إنستا باي', type: 'E_WALLET', balance: 0, status: 'NEEDS_COUNT' }
+                ],
+                reserveFund: { targetAmount: 2000, currentBalance: 0, monthlyAllocation: 500 },
+                incomeSources: [
+                    { id: 'inc_husband', title: 'مرتب الزوج', expectedAmount: 7400, receivedAmount: 0, status: 'EXPECTED' },
+                    { id: 'inc_wife', title: 'مرتب الزوجة', expectedAmount: 7400, receivedAmount: 0, status: 'EXPECTED' },
+                    { id: 'inc_graphic', title: 'دخل الجرافيك (إضافي)', expectedAmount: 3000, receivedAmount: 0, status: 'EXPECTED' }
+                ],
+                homeMainBudgetTotal: 7400,
+                budgetCategories: [
+                    { id: 'cat_food', group: 'HOME_MAIN', name: 'الطعام والشراب', icon: '🛒', limit: 1800 },
+                    { id: 'cat_meat', group: 'HOME_MAIN', name: 'اللحوم والفراخ والأسماك', icon: '🍗', limit: 1500 },
+                    { id: 'cat_breakfast', group: 'HOME_MAIN', name: 'الفطار والعشاء', icon: '🧀', limit: 900 },
+                    { id: 'cat_kids', group: 'HOME_MAIN', name: 'احتياجات الأطفال', icon: '🍼', limit: 700 },
+                    { id: 'cat_girls_allowance', group: 'HOME_MAIN', name: 'مصروف البنتين', icon: '👧', limit: 500 },
+                    { id: 'cat_hasnaa_lessons', group: 'HOME_MAIN', name: 'دروس حسناء', icon: '📚', limit: 800 },
+                    { id: 'cat_cleaning', group: 'HOME_MAIN', name: 'مستلزمات النظافة والمنزل', icon: '🧼', limit: 600 },
+                    { id: 'cat_home_other', group: 'HOME_MAIN', name: 'الاحتياجات المنزلية الأخرى', icon: '🏠', limit: 600 },
+                    { id: 'cat_transport', group: 'OTHER_FIXED', name: 'المواصلات', icon: '🚌', limit: 650 },
+                    { id: 'cat_electricity', group: 'OTHER_FIXED', name: 'الكهرباء', icon: '💡', limit: 200 },
+                    { id: 'cat_internet', group: 'OTHER_FIXED', name: 'حصة الإنترنت', icon: '🌐', limit: 300 },
+                    { id: 'cat_telecom', group: 'OTHER_FIXED', name: 'الاتصالات', icon: '📱', limit: 500 },
+                    { id: 'cat_dining_out', group: 'OTHER_FIXED', name: 'الأكل خارج البيت', icon: '🍔', limit: 600 }
+                ],
+                gamayat: [
+                    { id: 'gam_mother', name: 'جمعية الوالدة', monthlyAmount: 2000, status: 'ACTIVE', note: 'مستمرة (2,000 ج.م شهرياً)' },
+                    { id: 'gam_aunt', name: 'جمعية الخالة', monthlyAmount: 1000, status: 'ACTIVE', note: 'تنتهي أولاً بعد ~3 أشهر لينخفض الإجمالي إلى 2,000 ج.م' }
+                ],
+                debts: [
+                    { id: 'debt_magdy', creditor: 'مجدي', originalAmount: 600, paidAmount: 0, status: 'ACTIVE', note: 'أصغر دين شخصي' },
+                    { id: 'debt_amr', creditor: 'عمرو', originalAmount: 3700, paidAmount: 0, status: 'ACTIVE', note: 'دين شخصي' },
+                    { id: 'debt_mother', creditor: 'والدتي', originalAmount: 5000, paidAmount: 0, status: 'ACTIVE', note: 'دين عائلي شخصي' },
+                    { id: 'debt_maha', creditor: 'د. مها', originalAmount: 6900, paidAmount: 0, status: 'ACTIVE', note: 'دين شخصي' },
+                    { id: 'debt_father_in_law', creditor: 'حمايا', originalAmount: 10000, paidAmount: 0, status: 'ACTIVE', note: 'دين عائلي' },
+                    { id: 'debt_mahmoud', creditor: 'محمود', originalAmount: 11000, paidAmount: 0, status: 'ACTIVE', note: 'دين شخصي' },
+                    { id: 'debt_mobile', creditor: 'دين الموبايل', originalAmount: 18000, paidAmount: 0, status: 'ACTIVE', note: 'مخطط إغلاقه بالسلفة نهاية ديسمبر 2026' }
+                ],
+                newLoan: { amount: 20000, monthlyInstallment: 2000, totalMonths: 10, received: false },
+                creditCards: [
+                    {
+                        id: 'cc_banquemisr',
+                        name: 'بطاقة بنك مصر',
+                        currentDisplayedBalance: 1530,
+                        actualTotalDebt: null,
+                        statementDueAmount: null,
+                        minimumDue: null,
+                        dueDate: 'غير مؤكد',
+                        interestCharged: 0,
+                        futureInstallments: 'غير مؤكد',
+                        status: 'ACTIVE'
+                    },
+                    {
+                        id: 'cc_ebank',
+                        name: 'بطاقة E-Bank',
+                        currentDisplayedBalance: 4000,
+                        actualTotalDebt: 4000,
+                        statementDueAmount: null,
+                        minimumDue: null,
+                        dueDate: 'نهاية ديسمبر 2026',
+                        interestCharged: 0,
+                        futureInstallments: 'لا يوجد',
+                        status: 'ACTIVE'
+                    }
+                ],
+                transactions: [],
+                importedSyncIds: [],
+                auditHistory: [
+                    { timestamp: '2026-12-07', title: 'تهيئة النظام المبسط', details: 'تم تحميل كافة البيانات والقواعد المحاسبية.' }
+                ]
+            };
+        }
+
+        let db = loadDb();
+
+        function loadDb() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p && Array.isArray(p.accounts)) return p;
+                }
+                for (const key of LEGACY_KEYS) {
+                    const oldRaw = localStorage.getItem(key);
+                    if (oldRaw) {
+                        const old = JSON.parse(oldRaw);
+                        if (old && Array.isArray(old.accounts)) {
+                            const base = getInitialData();
+                            const migrated = { ...base, ...old };
+                            saveDb(migrated);
+                            return migrated;
+                        }
+                    }
+                }
+            } catch (e) {}
+            const fresh = getInitialData();
+            saveDb(fresh);
+            return fresh;
+        }
+
+        function saveDb(d = db) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+        }
+
+        function addAudit(title, details) {
+            const ts = new Date().toISOString().split('T')[0];
+            db.auditHistory.unshift({ timestamp: ts, title, details });
+        }
+
+        // =========================================================================
+        // 2. دوال المساعدة والدوائر التفاعلية (Circular Gauges)
+        // =========================================================================
+        function fmt(val) {
+            if (val === null || val === undefined || val === '') return 'غير مؤكد';
+            return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+        }
+
+        function fmtShort(val) {
+            return Number(val || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            el.classList.remove('-translate-y-12', 'opacity-0');
+            setTimeout(() => el.classList.add('-translate-y-12', 'opacity-0'), 2800);
+        }
+
+        function setCircleRing(circleId, pct, colorHex) {
+            const circle = document.getElementById(circleId);
+            if (!circle) return;
+            const circumference = 251.2; // 2 * PI * 40
+            const clamped = Math.min(100, Math.max(0, pct));
+            const offset = circumference - (clamped / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            if (colorHex) circle.setAttribute('stroke', colorHex);
+        }
+
+        function switchTab(tab) {
+            ['dashboard', 'budget', 'debts', 'report'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('nav-pill-active');
+                btn.classList.add('bg-slate-100/80', 'text-slate-600');
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const active = document.getElementById(`tab-${tab}`);
+            active.classList.add('nav-pill-active');
+            active.classList.remove('bg-slate-100/80', 'text-slate-600');
+            renderAll();
+        }
+
+        function switchCycle(cId) {
+            db.currentCycleId = cId;
+            document.getElementById('reportCycleSelect').value = cId;
+            saveDb();
+            renderAll();
+        }
+
+        function togglePrivacyMode() {
+            db.privacyMode = !db.privacyMode;
+            saveDb();
+            document.querySelectorAll('.sensitive-val').forEach(el => el.classList.toggle('privacy-blur', !!db.privacyMode));
+        }
+
+        // =========================================================================
+        // 3. الحسابات وعرض الرئيسية (Dashboard)
+        // =========================================================================
+        function getCycleStats(cycleId = db.currentCycleId) {
+            const txs = db.transactions.filter(t => (t.cycleId || '2026-11-25_2026-12-24') === cycleId);
+            const homeSpent = txs
+                .filter(t => t.type === 'EXPENSE' && db.budgetCategories.find(c => c.id === t.categoryId)?.group === 'HOME_MAIN')
+                .reduce((s, t) => s + Number(t.amount), 0);
+            const otherSpent = txs
+                .filter(t => t.type === 'EXPENSE' && db.budgetCategories.find(c => c.id === t.categoryId)?.group === 'OTHER_FIXED')
+                .reduce((s, t) => s + Number(t.amount), 0);
+            const wifeSpent = txs
+                .filter(t => t.type === 'EXPENSE' && t.source === 'WIFE_SYNC')
+                .reduce((s, t) => s + Number(t.amount), 0);
+            return { txs, homeSpent, otherSpent, totalSpent: homeSpent + otherSpent, wifeSpent };
+        }
+
+        function renderDashboard() {
+            const stats = getCycleStats();
+            const totalLiquidity = db.accounts.reduce((s, a) => s + Number(a.balance), 0);
+            const reserve = Number(db.reserveFund.currentBalance) || 0;
+            const spendable = Math.max(0, totalLiquidity - reserve);
+
+            const totalInc = db.incomeSources.reduce((s, i) => s + Number(i.expectedAmount), 0);
+            const recInc = db.incomeSources.reduce((s, i) => s + Number(i.receivedAmount), 0);
+
+            const activeGamayat = db.gamayat.filter(g => g.status === 'ACTIVE').reduce((s, g) => s + Number(g.monthlyAmount), 0);
+
+            // حساب الديون
+            const ebank = db.creditCards.find(c => c.id === 'cc_ebank');
+            const ebankRem = (ebank && ebank.status !== 'CLOSED') ? 4000 : 0;
+            const personalRem = db.debts.reduce((s, d) => s + Math.max(0, Number(d.originalAmount) - Number(d.paidAmount)), 0);
+            const totalRemDebt = personalRem + ebankRem;
+            const totalStartDebt = 55200 + 4000;
+            const debtPaidPct = Math.min(100, Math.round(((totalStartDebt - totalRemDebt) / totalStartDebt) * 100));
+
+            // 1. الدوائر الأربع
+            const homePct = Math.round((stats.homeSpent / 7400) * 100);
+            setCircleRing('ringHomeBudget', homePct, homePct >= 100 ? '#e11d48' : homePct >= 70 ? '#f59e0b' : '#10b981');
+            document.getElementById('ringHomePct').textContent = `${homePct}%`;
+            document.getElementById('ringHomeSub').textContent = `متبقي ${fmtShort(Math.max(0, 7400 - stats.homeSpent))} ج.م`;
+
+            const otherPct = Math.round((stats.otherSpent / 2250) * 100);
+            setCircleRing('ringOtherBudget', otherPct, otherPct >= 100 ? '#e11d48' : '#0ea5e9');
+            document.getElementById('ringOtherPct').textContent = `${otherPct}%`;
+            document.getElementById('ringOtherSub').textContent = `متبقي ${fmtShort(Math.max(0, 2250 - stats.otherSpent))} ج.م`;
+
+            const resPct = Math.round((reserve / 2000) * 100);
+            setCircleRing('ringReserve', resPct, '#f59e0b');
+            document.getElementById('ringReservePct').textContent = `${resPct}%`;
+            document.getElementById('ringReserveSub').textContent = `${fmtShort(reserve)} / 2,000 ج.م`;
+
+            setCircleRing('ringDebt', debtPaidPct, '#6366f1');
+            document.getElementById('ringDebtPct').textContent = `${debtPaidPct}%`;
+            document.getElementById('ringDebtSub').textContent = `متبقي ${fmtShort(totalRemDebt)} ج.م`;
+
+            // 2. البطاقات الأربع
+            document.getElementById('pillSpendableCash').textContent = fmt(spendable);
+            document.getElementById('pillReceivedInc').textContent = fmtShort(recInc);
+            document.getElementById('pillTotalInc').textContent = fmtShort(totalInc);
+            document.getElementById('pillCycleSpent').textContent = fmt(stats.totalSpent);
+            document.getElementById('pillGamayatMonthly').textContent = fmt(activeGamayat);
+
+            // 3. الكاش وبطاقة المرتب
+            const cashBox = document.getElementById('cashAccountsContainer');
+            cashBox.innerHTML = db.accounts.filter(a => a.type !== 'E_WALLET').map(a => `
+                <button onclick="openEditBalanceModal('${a.id}')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-between transition text-right">
+                    <div>
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-900 block">${a.name}</span>
+                        <span class="text-[10px] font-bold ${a.status === 'CONFIRMED' ? 'text-emerald-600' : 'text-amber-600'}">${a.status === 'CONFIRMED' ? 'مؤكد بالجرد' : 'غير مؤكد — اضغط لتعديل الرصيد'}</span>
+                    </div>
+                    <span class="text-sm sm:text-base font-black text-slate-900 sensitive-val">${fmt(a.balance)}</span>
+                </button>
+            `).join('');
+
+            // 4. مصادر الدخل
+            const incBox = document.getElementById('incomeListContainer');
+            incBox.innerHTML = db.incomeSources.map(inc => {
+                const isRec = inc.status === 'RECEIVED';
+                return `
+                    <div class="p-3.5 rounded-2xl border ${isRec ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200/80'} flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 block">${inc.title}</span>
+                            <span class="text-[11px] font-bold ${isRec ? 'text-emerald-700' : 'text-sky-700'} sensitive-val">${isRec ? 'مستلم: ' + fmt(inc.receivedAmount) : 'متوقع: ' + fmt(inc.expectedAmount)}</span>
+                        </div>
+                        ${!isRec ? `<button onclick="receiveIncomeDirect('${inc.id}')" class="px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold transition">تأكيد الاستلام</button>` : '<span class="text-xs font-black text-emerald-600">✓</span>'}
+                    </div>
+                `;
+            }).join('');
+
+            // 5. شريط المحافظ السفلي
+            let walletsSum = 0;
+            ['wallet_fawry', 'wallet_vodafone', 'wallet_instapay'].forEach(id => {
+                const w = db.accounts.find(a => a.id === id);
+                const b = w ? Number(w.balance) : 0;
+                walletsSum += b;
+                const el = document.getElementById(`dock_${id}`);
+                if (el) el.textContent = fmtShort(b);
+            });
+            document.getElementById('dockWalletsSum').textContent = `إجمالي المحافظ: ${fmt(walletsSum)}`;
+        }
+
+        function receiveIncomeDirect(incId) {
+            openQuickModal('income');
+            document.getElementById('qmIncomeId').value = incId;
+            const inc = db.incomeSources.find(i => i.id === incId);
+            if (inc) document.getElementById('qmAmount').value = inc.expectedAmount;
+        }
+
+        // =========================================================================
+        // 4. عرض الميزانية والمصاريف (Budget & Expenses)
+        // =========================================================================
+        function getAlertBadge(pct) {
+            if (pct >= 100) return { text: `تجاوز (${pct}%)`, cls: 'bg-rose-600 text-white', bar: 'bg-rose-600' };
+            if (pct >= 95) return { text: `تحذير عاجل (${pct}%)`, cls: 'bg-rose-100 text-rose-800', bar: 'bg-rose-500' };
+            if (pct >= 85) return { text: `تحذير (${pct}%)`, cls: 'bg-amber-200 text-amber-950', bar: 'bg-amber-500' };
+            if (pct >= 70) return { text: `اقتربت (${pct}%)`, cls: 'bg-amber-100 text-amber-800', bar: 'bg-amber-400' };
+            if (pct >= 50) return { text: `متابعة (${pct}%)`, cls: 'bg-sky-100 text-sky-800', bar: 'bg-sky-500' };
+            return { text: `آمن (${pct}%)`, cls: 'bg-emerald-100 text-emerald-800', bar: 'bg-emerald-500' };
+        }
+
+        function renderBudgetTab() {
+            const stats = getCycleStats();
+            const homeRem = Math.max(0, 7400 - stats.homeSpent);
+            const homePct = Math.round((stats.homeSpent / 7400) * 100);
+            const alert = getAlertBadge(homePct);
+
+            document.getElementById('homeBudgetBannerText').textContent =
+                `مصروفات البيت وصلت إلى ${fmtShort(stats.homeSpent)} من أصل 7,400 جنيه. المتبقي ${fmtShort(homeRem)} جنيه.`;
+            document.getElementById('homeBudgetAlertPill').textContent = alert.text;
+            document.getElementById('homeBudgetAlertPill').className = `px-3.5 py-1.5 rounded-full text-xs font-extrabold ${alert.cls}`;
+
+            // تحذير سرعة الإنفاق (مقارنة بالوقت المنقضي من الدورة)
+            const burnEl = document.getElementById('homeBurnWarning');
+            if (homePct > 55 && stats.homeSpent > 0) {
+                burnEl.classList.remove('hidden');
+                burnEl.textContent = `⚠️ تنبيه سرعة الصرف: معدل استهلاك ميزانية البيت أسرع من الأيام المنقضية من الدورة.`;
+            } else {
+                burnEl.classList.add('hidden');
+            }
+
+            // الفئات الفرعية للبيت
+            const homeGrid = document.getElementById('homeSubCategoriesGrid');
+            homeGrid.innerHTML = db.budgetCategories.filter(c => c.group === 'HOME_MAIN').map(cat => buildCategoryPillCard(cat, stats)).join('');
+
+            // المصروفات الأخرى 2,250
+            document.getElementById('otherBudgetPill').textContent = `${fmtShort(stats.otherSpent)} / 2,250 ج.م`;
+            const otherGrid = document.getElementById('otherCategoriesGrid');
+            otherGrid.innerHTML = db.budgetCategories.filter(c => c.group === 'OTHER_FIXED').map(cat => buildCategoryPillCard(cat, stats)).join('');
+
+            // سجل الحركات
+            const search = (document.getElementById('searchTxInput')?.value || '').trim().toLowerCase();
+            const srcFilter = document.getElementById('filterSourceSelect')?.value || 'ALL';
+            const listEl = document.getElementById('cycleTransactionsList');
+
+            const filtered = stats.txs.filter(t => {
+                const matchS = !search || (t.note || '').toLowerCase().includes(search);
+                const matchSrc = srcFilter === 'ALL' || (srcFilter === 'WIFE_SYNC' ? t.source === 'WIFE_SYNC' : t.source !== 'WIFE_SYNC');
+                return matchS && matchSrc;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="py-8 text-center text-xs font-bold text-slate-400">لا توجد مصروفات مسجلة في هذه الدورة حتى الآن</p>';
+            } else {
+                listEl.innerHTML = filtered.map(tx => {
+                    const cat = db.budgetCategories.find(c => c.id === tx.categoryId);
+                    const isWife = tx.source === 'WIFE_SYNC';
+                    return `
+                        <div class="py-3 flex items-center justify-between gap-2 text-xs">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">${cat ? cat.icon + ' ' + cat.name : tx.type}</span>
+                                    ${isWife ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800">تقرير الزوجة</span>' : ''}
+                                    <span class="font-extrabold text-slate-900">${tx.note}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${tx.date}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-black ${tx.type === 'INCOME_RECEIPT' ? 'text-emerald-600' : 'text-rose-600'} sensitive-val">${fmt(tx.amount)}</span>
+                                <button onclick="deleteTxSafe('${tx.id}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function buildCategoryPillCard(cat, stats) {
+            const spent = stats.txs.filter(t => t.type === 'EXPENSE' && t.categoryId === cat.id).reduce((s, t) => s + Number(t.amount), 0);
+            const pct = cat.limit > 0 ? Math.round((spent / cat.limit) * 100) : 0;
+            const badge = getAlertBadge(pct);
+            return `
+                <div class="p-3.5 rounded-3xl bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-1 mb-2">
+                        <span class="text-xs font-black text-slate-800">${cat.icon} ${cat.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${badge.cls}">${pct}%</span>
+                    </div>
+                    <div class="flex items-baseline justify-between text-xs mb-1.5">
+                        <strong class="text-slate-900 sensitive-val">${fmtShort(spent)}</strong>
+                        <span class="text-[10px] text-slate-400">من ${fmtShort(cat.limit)}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+                        <div class="h-full ${badge.bar} rounded-full transition-all duration-500" style="width: ${Math.min(100, pct)}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function deleteTxSafe(txId) {
+            const tx = db.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            if (tx.fromAccountId) {
+                const acc = db.accounts.find(a => a.id === tx.fromAccountId);
+                if (acc) acc.balance = Number(acc.balance) + Number(tx.amount);
+            }
+            db.transactions = db.transactions.filter(t => t.id !== txId);
+            addAudit(`حذف حركة: ${tx.note}`, `إعادة ${fmt(tx.amount)} للحساب`);
+            saveDb();
+            renderAll();
+            toast('تم الحذف وإعادة المبلغ للحساب');
+        }
+
+        // =========================================================================
+        // 5. عرض الديون والبطاقات والجمعيات (Debts, Cards & Gamayat)
+        // =========================================================================
+        function renderDebtsTab() {
+            // السلفة
+            const loanBox = document.getElementById('loanStatusButtonBox');
+            loanBox.innerHTML = db.newLoan.received
+                ? '<span class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">تم استلام السلفة ✅</span>'
+                : '<button onclick="confirmLoanReceipt()" class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">تأكيد استلام السلفة</button>';
+
+            // الجمعيات
+            const activeGam = db.gamayat.filter(g => g.status === 'ACTIVE').reduce((s, g) => s + Number(g.monthlyAmount), 0);
+            document.getElementById('gamayatTotalBadge').textContent = `${fmt(activeGam)} / شهرياً`;
+            document.getElementById('gamayatListGrid').innerHTML = db.gamayat.map(g => {
+                const isDone = g.status === 'COMPLETED';
+                return `
+                    <div class="p-4 rounded-3xl border ${isDone ? 'bg-slate-100 border-slate-200 opacity-75' : 'bg-purple-50/40 border-purple-200'} flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900">${g.name}</h3>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${g.note}</p>
+                            </div>
+                            <span class="text-base font-black ${isDone ? 'line-through text-slate-400' : 'text-purple-800'}">${fmt(g.monthlyAmount)}</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-purple-200/50">
+                            ${!isDone ? `
+                                <button onclick="payGamayaDirect('${g.id}')" class="px-3.5 py-1.5 rounded-full bg-purple-700 text-white text-xs font-extrabold">سداد قسط الشهر</button>
+                                ${g.id === 'gam_aunt' ? '<button onclick="completeAuntGamaya()" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">تأكيد انتهاء الجمعية</button>' : ''}
+                            ` : '<span class="text-xs font-extrabold text-emerald-700">منتهية — انخفض الالتزام 1,000 ج.م ✅</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // البطاقات الائتمانية
+            document.getElementById('creditCardsGrid').innerHTML = db.creditCards.map(cc => {
+                const isClosed = cc.status === 'CLOSED';
+                return `
+                    <div class="p-4 rounded-3xl border ${isClosed ? 'bg-emerald-50/30 border-emerald-200' : 'bg-slate-50/70 border-slate-200'} space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black text-slate-900">${cc.name}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isClosed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isClosed ? 'مغلقة ✅' : 'نشطة'}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="p-2.5 rounded-2xl bg-white border border-slate-200"><span class="text-[10px] text-slate-400 block">الرصيد الظاهر</span><strong class="font-black text-slate-900">${fmt(cc.currentDisplayedBalance)}</strong></div>
+                            <div class="p-2.5 rounded-2xl bg-white border border-slate-200"><span class="text-[10px] text-slate-400 block">إجمالي المديونية</span><strong class="font-black text-rose-600">${fmt(cc.actualTotalDebt)}</strong></div>
+                            <div class="p-2.5 rounded-2xl bg-white border border-slate-200"><span class="text-[10px] text-slate-400 block">المستحق بالكشف</span><strong class="font-black text-slate-800">${fmt(cc.statementDueAmount)}</strong></div>
+                            <div class="p-2.5 rounded-2xl bg-white border border-slate-200"><span class="text-[10px] text-slate-400 block">تاريخ الاستحقاق</span><strong class="font-black text-slate-800">${cc.dueDate}</strong></div>
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <button onclick="openEditCardModal('${cc.id}')" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold">تحديث الحقول</button>
+                            ${cc.id === 'cc_ebank' && !isClosed ? '<button onclick="closeEbankCard()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">تأكيد إغلاق E-Bank</button>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // الديون الشخصية
+            let totalDebts = 0;
+            document.getElementById('personalDebtsGrid').innerHTML = db.debts.map(d => {
+                const rem = Math.max(0, Number(d.originalAmount) - Number(d.paidAmount));
+                totalDebts += rem;
+                const isPaid = rem === 0;
+                return `
+                    <div class="p-4 rounded-3xl border ${isPaid ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-slate-200'} flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-black text-slate-900">${d.creditor}</h4>
+                                <span class="text-sm font-black ${isPaid ? 'text-emerald-600' : 'text-rose-600'} sensitive-val">${isPaid ? 'مسدد ✅' : fmt(rem)}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">${d.note}</p>
+                        </div>
+                        ${!isPaid ? `<button onclick="payDebtDirect('${d.id}')" class="mt-2 w-full py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">سداد دفعة</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('totalPersonalDebtsBadge').textContent = fmt(totalDebts);
+        }
+
+        function confirmLoanReceipt() {
+            db.newLoan.received = true;
+            db.accounts[1].balance = Number(db.accounts[1].balance) + 20000;
+            addAudit('استلام السلفة الجديدة', 'تم إضافة 20,000 ج.م كالتزام مالي (2,000 ج.م × 10 شهور من يناير 2027).');
+            saveDb();
+            renderAll();
+            toast('تم تسجيل استلام السلفة كالتزام مالي ✅');
+        }
+
+        function completeAuntGamaya() {
+            const g = db.gamayat.find(x => x.id === 'gam_aunt');
+            if (!g) return;
+            g.status = 'COMPLETED';
+            addAudit('انتهاء جمعية الخالة', 'انخفض التزام الجمعيات الشهري من 3,000 ج.م إلى 2,000 ج.م.');
+            saveDb();
+            renderAll();
+            toast('تم خفض التزام الجمعيات إلى 2,000 ج.م شهرياً ✅');
+        }
+
+        function closeEbankCard() {
+            const cc = db.creditCards.find(c => c.id === 'cc_ebank');
+            if (!cc) return;
+            cc.status = 'CLOSED';
+            cc.actualTotalDebt = 0;
+            cc.currentDisplayedBalance = 0;
+            addAudit('إغلاق بطاقة E-Bank', 'تم تأكيد سداد وإغلاق بطاقة E-Bank.');
+            saveDb();
+            renderAll();
+            toast('تم إغلاق بطاقة E-Bank ✅');
+        }
+
+        function payGamayaDirect(gId) {
+            openQuickModal('gamaya');
+            document.getElementById('qmGamayaId').value = gId;
+            const g = db.gamayat.find(x => x.id === gId);
+            if (g) document.getElementById('qmAmount').value = g.monthlyAmount;
+        }
+
+        function payDebtDirect(dId) {
+            openQuickModal('debt');
+            document.getElementById('qmDebtId').value = dId;
+        }
+
+        // =========================================================================
+        // 6. صفحة التقرير الشهري الملخص والطباعة (Monthly Printable Report)
+        // =========================================================================
+        function renderMonthlyReport() {
+            const repCycle = document.getElementById('reportCycleSelect').value;
+            const stats = getCycleStats(repCycle);
+
+            document.getElementById('repSubtitle').textContent = `الأسرة: Amr Shams • الدورة: ${repCycle.replace('_', ' إلى ')}`;
+            document.getElementById('repPrintDate').textContent = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const totalInc = db.incomeSources.reduce((s, i) => s + Number(i.expectedAmount), 0);
+            const recInc = db.incomeSources.reduce((s, i) => s + Number(i.receivedAmount), 0);
+            const totalLiq = db.accounts.reduce((s, a) => s + Number(a.balance), 0);
+
+            document.getElementById('repPlannedIncome').textContent = fmt(totalInc);
+            document.getElementById('repActualIncome').textContent = fmt(recInc);
+            document.getElementById('repTotalSpent').textContent = fmt(stats.totalSpent);
+            document.getElementById('repCurrentLiquidity').textContent = fmt(totalLiq);
+            document.getElementById('repWifeContribution').textContent = `مصاريف الزوجة المستوردة: ${fmt(stats.wifeSpent)}`;
+
+            // جدول البنود
+            const tbody = document.getElementById('repBudgetTableBody');
+            tbody.innerHTML = db.budgetCategories.map(cat => {
+                const spent = stats.txs.filter(t => t.type === 'EXPENSE' && t.categoryId === cat.id).reduce((s, t) => s + Number(t.amount), 0);
+                const diff = cat.limit - spent;
+                return `
+                    <tr>
+                        <td class="py-2 px-3 font-bold text-slate-900">${cat.icon} ${cat.name}</td>
+                        <td class="py-2 px-3 text-slate-500">${cat.group === 'HOME_MAIN' ? 'ميزانية البيت' : 'مصروفات أخرى'}</td>
+                        <td class="py-2 px-3">${fmtShort(cat.limit)}</td>
+                        <td class="py-2 px-3 font-extrabold">${fmtShort(spent)}</td>
+                        <td class="py-2 px-3 font-black ${diff < 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtShort(diff)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // ملخص الديون
+            document.getElementById('repDebtsSummaryList').innerHTML = db.debts.map(d => {
+                const rem = Math.max(0, Number(d.originalAmount) - Number(d.paidAmount));
+                return `<div class="flex justify-between py-1 border-b border-slate-100"><span>${d.creditor}</span><strong>${rem === 0 ? 'مسدد ✅' : fmt(rem)}</strong></div>`;
+            }).join('');
+
+            // ملخص الجمعيات والبطاقات
+            document.getElementById('repCardsGamayatSummaryList').innerHTML = [
+                ...db.gamayat.map(g => `<div class="flex justify-between py-1 border-b border-slate-100"><span>${g.name}</span><strong>${g.status === 'COMPLETED' ? 'منتهية' : fmt(g.monthlyAmount) + '/شهر'}</strong></div>`),
+                ...db.creditCards.map(c => `<div class="flex justify-between py-1 border-b border-slate-100"><span>${c.name}</span><strong>${c.status === 'CLOSED' ? 'مغلقة ✅' : 'ظاهر: ' + fmt(c.currentDisplayedBalance)}</strong></div>`),
+                `<div class="flex justify-between py-1"><span>السلفة الجديدة (20,000 ج.م)</span><strong>${db.newLoan.received ? 'مفعّلة (2,000/شهر)' : 'نهاية ديسمبر 2026'}</strong></div>`
+            ].join('');
+        }
+
+        // =========================================================================
+        // 7. استيراد تقرير الزوجة الذكي (Auto-Mapping & Direct System Integration)
+        // =========================================================================
+        function mapWifeCategoryToSystemId(wifeCatName) {
+            const name = (wifeCatName || '').trim();
+            if (name.includes('لحوم') || name.includes('دواجن') || name.includes('فراخ') || name.includes('سمك')) return 'cat_meat';
+            if (name.includes('سوبر') || name.includes('خضار') || name.includes('طعام')) return 'cat_food';
+            if (name.includes('فطار') || name.includes('عشاء') || name.includes('لبن')) return 'cat_breakfast';
+            if (name.includes('الطفلة') || name.includes('أطفال')) return 'cat_kids';
+            if (name.includes('نظافة')) return 'cat_cleaning';
+            if (name.includes('مواصلات')) return 'cat_transport';
+            if (name.includes('فواتير') || name.includes('كهرباء')) return 'cat_electricity';
+            return 'cat_home_other';
+        }
+
+        function openWifeSyncModal() {
+            populateAccountOptions('wsPayAccount');
+            document.getElementById('wsTextInput').value = '';
+            document.getElementById('wifeSyncModal').classList.remove('hidden');
+            document.getElementById('wifeSyncModal').classList.add('flex');
+        }
+
+        function closeWifeSyncModal() {
+            document.getElementById('wifeSyncModal').classList.add('hidden');
+            document.getElementById('wifeSyncModal').classList.remove('flex');
+        }
+
+        function handleWifeSyncSubmit(e) {
+            e.preventDefault();
+            const raw = document.getElementById('wsTextInput').value.trim();
+            const accId = document.getElementById('wsPayAccount').value;
+            const acc = db.accounts.find(a => a.id === accId);
+
+            const marker = '#MEINGELD_SYNC:';
+            const idx = raw.indexOf(marker);
+            if (idx === -1) {
+                toast('لم يتم العثور على كود المزامنة #MEINGELD_SYNC ⚠️');
+                return;
+            }
+
+            try {
+                const jsonStr = raw.slice(idx + marker.length).trim().split('\n')[0];
+                const items = JSON.parse(jsonStr);
+                let addedCount = 0;
+                let addedSum = 0;
+
+                items.forEach(item => {
+                    if (item.id && db.importedSyncIds.includes(item.id)) return;
+                    const amt = Number(item.a) || 0;
+                    if (amt <= 0) return;
+
+                    const mappedCatId = mapWifeCategoryToSystemId(item.c);
+                    if (acc) acc.balance = Math.max(0, Number(acc.balance) - amt);
+
+                    db.transactions.unshift({
+                        id: 'tx_wife_' + Date.now() + addedCount,
+                        date: item.d || new Date().toISOString().split('T')[0],
+                        cycleId: db.currentCycleId,
+                        type: 'EXPENSE',
+                        amount: amt,
+                        categoryId: mappedCatId,
+                        fromAccountId: accId,
+                        source: 'WIFE_SYNC',
+                        note: `[الزوجة] ${item.n ? item.n + ' - ' : ''}${item.c}`
+                    });
+
+                    if (item.id) db.importedSyncIds.push(item.id);
+                    addedCount++;
+                    addedSum += amt;
+                });
+
+                addAudit('استيراد تقرير مصاريف الزوجة', `تم احتساب ${addedCount} مصروفات بإجمالي ${fmt(addedSum)} في ميزانية البيت.`);
+                saveDb();
+                closeWifeSyncModal();
+                renderAll();
+                toast(`تم احتساب ${addedCount} مصروفات (${fmtShort(addedSum)} ج.م) في السيستم ✅`);
+            } catch (err) {
+                toast('تعذر قراءة كود المزامنة، تأكد من نسخ الرسالة كاملة ❌');
+            }
+        }
+
+        // =========================================================================
+        // 8. النوافذ السريعة والتعديل والنسخ الاحتياطي
+        // =========================================================================
+        function populateAccountOptions(selectId) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            sel.innerHTML = db.accounts.map(a => `<option value="${a.id}">${a.name} (${fmtShort(a.balance)} ج.م)</option>`).join('');
+        }
+
+        function openQuickModal(mode = 'expense') {
+            setQuickMode(mode);
+            populateAccountOptions('qmFromAcc');
+            populateAccountOptions('qmToAcc');
+            document.getElementById('qmCategory').innerHTML = db.budgetCategories.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+            document.getElementById('qmIncomeId').innerHTML = db.incomeSources.map(i => `<option value="${i.id}">${i.title}</option>`).join('');
+            document.getElementById('qmDebtId').innerHTML = db.debts.filter(d => d.status !== 'CLOSED').map(d => `<option value="${d.id}">${d.creditor} (${fmtShort(d.originalAmount - d.paidAmount)} ج.م)</option>`).join('');
+            document.getElementById('qmGamayaId').innerHTML = db.gamayat.filter(g => g.status === 'ACTIVE').map(g => `<option value="${g.id}">${g.name} (${fmtShort(g.monthlyAmount)} ج.م)</option>`).join('');
+
+            document.getElementById('qmAmount').value = mode === 'reserve' ? 500 : '';
+            document.getElementById('qmDesc').value = '';
+            document.getElementById('quickModal').classList.remove('hidden');
+            document.getElementById('quickModal').classList.add('flex');
+        }
+
+        function closeQuickModal() {
+            document.getElementById('quickModal').classList.add('hidden');
+            document.getElementById('quickModal').classList.remove('flex');
+        }
+
+        function setQuickMode(mode) {
+            document.getElementById('qmMode').value = mode;
+            ['expense', 'income', 'debt', 'gamaya', 'transfer', 'reserve'].forEach(m => {
+                const b = document.getElementById(`qm-btn-${m}`);
+                if (b) b.className = m === mode ? 'py-2 rounded-xl font-extrabold bg-white text-slate-900 shadow-2xs' : 'py-2 rounded-xl font-bold text-slate-600';
+            });
+            document.getElementById('qmFieldExpense').classList.toggle('hidden', mode !== 'expense');
+            document.getElementById('qmFieldIncome').classList.toggle('hidden', mode !== 'income');
+            document.getElementById('qmFieldDebt').classList.toggle('hidden', mode !== 'debt');
+            document.getElementById('qmFieldGamaya').classList.toggle('hidden', mode !== 'gamaya');
+            document.getElementById('qmFieldTransfer').classList.toggle('hidden', mode !== 'transfer');
+            document.getElementById('qmAccLabel').textContent = mode === 'income' ? 'إيداع في حساب / محفظة' : 'خصم من حساب / محفظة';
+        }
+
+        function handleQuickSubmit(e) {
+            e.preventDefault();
+            const mode = document.getElementById('qmMode').value;
+            const amount = Number(document.getElementById('qmAmount').value);
+            const accId = document.getElementById('qmFromAcc').value;
+            const acc = db.accounts.find(a => a.id === accId);
+            const today = new Date().toISOString().split('T')[0];
+
+            if (!amount || amount <= 0) return;
+
+            if (mode === 'expense') {
+                const catId = document.getElementById('qmCategory').value;
+                const desc = document.getElementById('qmDesc').value.trim() || 'مصروف';
+                if (acc) acc.balance = Math.max(0, Number(acc.balance) - amount);
+                db.transactions.unshift({ id: 'tx_' + Date.now(), date: today, cycleId: db.currentCycleId, type: 'EXPENSE', amount, categoryId: catId, fromAccountId: accId, source: 'AMR', note: desc });
+                addAudit(`مصروف: ${desc}`, `${fmt(amount)}`);
+            } else if (mode === 'income') {
+                const inc = db.incomeSources.find(i => i.id === document.getElementById('qmIncomeId').value);
+                if (acc) acc.balance = Number(acc.balance) + amount;
+                if (inc) { inc.receivedAmount = Number(inc.receivedAmount) + amount; inc.status = 'RECEIVED'; }
+                db.transactions.unshift({ id: 'tx_' + Date.now(), date: today, cycleId: db.currentCycleId, type: 'INCOME_RECEIPT', amount, toAccountId: accId, note: `دخل: ${inc ? inc.title : ''}` });
+                addAudit(`استلام دخل: ${inc ? inc.title : ''}`, `${fmt(amount)}`);
+            } else if (mode === 'debt') {
+                const d = db.debts.find(x => x.id === document.getElementById('qmDebtId').value);
+                if (acc) acc.balance = Math.max(0, Number(acc.balance) - amount);
+                if (d) { d.paidAmount = Number(d.paidAmount) + amount; if (d.paidAmount >= d.originalAmount) d.status = 'CLOSED'; }
+                db.transactions.unshift({ id: 'tx_' + Date.now(), date: today, cycleId: db.currentCycleId, type: 'DEBT_PAYMENT', amount, fromAccountId: accId, note: `سداد: ${d ? d.creditor : ''}` });
+                addAudit(`سداد دين: ${d ? d.creditor : ''}`, `${fmt(amount)}`);
+            } else if (mode === 'gamaya') {
+                const g = db.gamayat.find(x => x.id === document.getElementById('qmGamayaId').value);
+                if (acc) acc.balance = Math.max(0, Number(acc.balance) - amount);
+                db.transactions.unshift({ id: 'tx_' + Date.now(), date: today, cycleId: db.currentCycleId, type: 'GAMAYA_PAYMENT', amount, fromAccountId: accId, note: `قسط: ${g ? g.name : ''}` });
+                addAudit(`قسط جمعية: ${g ? g.name : ''}`, `${fmt(amount)}`);
+            } else if (mode === 'transfer') {
+                const toAcc = db.accounts.find(a => a.id === document.getElementById('qmToAcc').value);
+                if (acc && toAcc && acc.id !== toAcc.id) {
+                    acc.balance = Math.max(0, Number(acc.balance) - amount);
+                    toAcc.balance = Number(toAcc.balance) + amount;
+                    addAudit('تحويل بين حسابين', `${fmt(amount)} من ${acc.name} إلى ${toAcc.name}`);
+                }
+            } else if (mode === 'reserve') {
+                if (acc) acc.balance = Math.max(0, Number(acc.balance) - amount);
+                db.reserveFund.currentBalance = Number(db.reserveFund.currentBalance) + amount;
+                addAudit('إضافة للاحتياطي', `${fmt(amount)}`);
+            }
+
+            saveDb();
+            closeQuickModal();
+            renderAll();
+            toast('تم الحفظ بنجاح ✅');
+        }
+
+        function openEditBalanceModal(accId) {
+            const acc = db.accounts.find(a => a.id === accId);
+            if (!acc) return;
+            document.getElementById('ebAccId').value = acc.id;
+            document.getElementById('ebTitle').textContent = `تحديث رصيد: ${acc.name}`;
+            document.getElementById('ebOldText').textContent = `الرصيد السابق: ${fmt(acc.balance)}`;
+            document.getElementById('ebNewVal').value = acc.balance;
+            document.getElementById('ebNote').value = '';
+            document.getElementById('editBalanceModal').classList.remove('hidden');
+            document.getElementById('editBalanceModal').classList.add('flex');
+        }
+
+        function closeEditBalanceModal() {
+            document.getElementById('editBalanceModal').classList.add('hidden');
+            document.getElementById('editBalanceModal').classList.remove('flex');
+        }
+
+        function handleEditBalanceSubmit(e) {
+            e.preventDefault();
+            const acc = db.accounts.find(a => a.id === document.getElementById('ebAccId').value);
+            const val = Number(document.getElementById('ebNewVal').value);
+            if (!acc) return;
+            const old = acc.balance;
+            acc.balance = val;
+            acc.status = 'CONFIRMED';
+            addAudit(`تعديل رصيد ${acc.name}`, `من ${fmt(old)} إلى ${fmt(val)}`);
+            saveDb();
+            closeEditBalanceModal();
+            renderAll();
+            toast('تم تحديث الرصيد ✅');
+        }
+
+        function openEditCardModal(id) {
+            const cc = db.creditCards.find(c => c.id === id);
+            if (!cc) return;
+            document.getElementById('ecId').value = cc.id;
+            document.getElementById('ecTitle').textContent = `تحديث: ${cc.name}`;
+            document.getElementById('ecDisp').value = cc.currentDisplayedBalance ?? '';
+            document.getElementById('ecDebt').value = cc.actualTotalDebt ?? '';
+            document.getElementById('ecStmt').value = cc.statementDueAmount ?? '';
+            document.getElementById('ecMin').value = cc.minimumDue ?? '';
+            document.getElementById('ecDue').value = cc.dueDate || '';
+            document.getElementById('ecInt').value = cc.interestCharged ?? 0;
+            document.getElementById('ecInst').value = cc.futureInstallments || '';
+            document.getElementById('editCardModal').classList.remove('hidden');
+            document.getElementById('editCardModal').classList.add('flex');
+        }
+
+        function closeEditCardModal() {
+            document.getElementById('editCardModal').classList.add('hidden');
+            document.getElementById('editCardModal').classList.remove('flex');
+        }
+
+        function handleSaveCardSubmit(e) {
+            e.preventDefault();
+            const cc = db.creditCards.find(c => c.id === document.getElementById('ecId').value);
+            if (!cc) return;
+            const num = id => document.getElementById(id).value === '' ? null : Number(document.getElementById(id).value);
+            cc.currentDisplayedBalance = num('ecDisp');
+            cc.actualTotalDebt = num('ecDebt');
+            cc.statementDueAmount = num('ecStmt');
+            cc.minimumDue = num('ecMin');
+            cc.dueDate = document.getElementById('ecDue').value.trim() || 'غير مؤكد';
+            cc.interestCharged = num('ecInt') || 0;
+            cc.futureInstallments = document.getElementById('ecInst').value.trim() || 'غير مؤكد';
+            addAudit(`تحديث بطاقة ${cc.name}`, 'تم تحديث حقول البطاقة');
+            saveDb();
+            closeEditCardModal();
+            renderAll();
+            toast('تم حفظ بيانات البطاقة ✅');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('auditListBox').innerHTML = db.auditHistory.map(a => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="flex justify-between font-extrabold text-slate-900"><span>${a.title}</span><span class="text-slate-400">${a.timestamp}</span></div>
+                    <p class="text-slate-600 mt-0.5">${a.details}</p>
+                </div>
+            `).join('');
+            document.getElementById('settingsModal').classList.remove('hidden');
+            document.getElementById('settingsModal').classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+            document.getElementById('settingsModal').classList.remove('flex');
+        }
+
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Mein_Geld_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const p = JSON.parse(ev.target.result);
+                    if (p && p.accounts) { db = p; saveDb(); renderAll(); toast('تمت استعادة النسخة بنجاح ✅'); }
+                } catch (err) { toast('ملف غير صالح ❌'); }
+            };
+            r.readAsText(file);
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderBudgetTab();
+            renderDebtsTab();
+            renderMonthlyReport();
+            if (db.privacyMode) {
+                document.querySelectorAll('.sensitive-val').forEach(el => el.classList.add('privacy-blur'));
+            }
+            lucide.createIcons();
+        }
+
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
